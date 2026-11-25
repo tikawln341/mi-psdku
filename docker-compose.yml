@@ -162,6 +162,27 @@ services:
       start_period: 30s
       timeout: 5s
 
+  # =========================
+  # API GATEWAY
+  # =========================
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      PRODUCT_SERVICE_URL: http://product-service:3000
+      CART_SERVICE_URL: http://cart-service:3001
+      REVIEW_SERVICE_URL: http://review-service:3002
+    depends_on:
+      product-service:
+        condition: service_started
+      cart-service:
+        condition: service_started
+      review-service:
+        condition: service_started
+
 # =========================
 # DATABASE VOLUMES
 # =========================
