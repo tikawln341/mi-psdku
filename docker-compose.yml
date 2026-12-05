@@ -6,8 +6,6 @@ services:
     build:
       context: ./product_service
       dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
     environment:
       DB_HOST: product-db
       DB_USER: appuser
@@ -41,8 +39,6 @@ services:
     build:
       context: ./cart-service
       dockerfile: Dockerfile
-    ports:
-      - "3001:3001"
     environment:
       APP_NAME: cart-service
       APP_ENV: local
@@ -83,8 +79,6 @@ services:
     build:
       context: ./review-service
       dockerfile: Dockerfile
-    ports:
-      - "3002:3002"
     environment:
       HOST: "0.0.0.0"
       PORT: "3002"
@@ -118,14 +112,12 @@ services:
     build:
       context: ./order-service
       dockerfile: Dockerfile
-    ports:
-      - "3003:3003"
     environment:
       APP_NAME: order-service
       APP_ENV: local
       APP_DEBUG: "true"
       APP_KEY: ""
-      APP_URL: http://localhost:3003
+      APP_URL: http://order-service:3003
       LOG_CHANNEL: stderr
       DB_CONNECTION: mysql
       DB_HOST: order-db
@@ -171,16 +163,21 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8080:8080"
+    env_file:
+      - ./gateway/.env
     environment:
-      PRODUCT_SERVICE_URL: http://product-service:3000
-      CART_SERVICE_URL: http://cart-service:3001
-      REVIEW_SERVICE_URL: http://review-service:3002
+      PRODUCT_URL: http://product-service:3000
+      CART_URL: http://cart-service:3001
+      REVIEW_URL: http://review-service:3002
+      ORDER_URL: http://order-service:3003
     depends_on:
       product-service:
         condition: service_started
       cart-service:
         condition: service_started
       review-service:
+        condition: service_started
+      order-service:
         condition: service_started
 
 # =========================

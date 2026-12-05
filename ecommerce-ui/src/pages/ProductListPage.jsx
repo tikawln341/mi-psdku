@@ -6,7 +6,7 @@ import ProductCard from '../components/ProductCard'
 import { useAsync } from '../hooks/useAsync'
 import { CATEGORIES, getProductMedia } from '../utils/productAssets'
 
-export default function ProductListPage({ userId, onCartUpdated }) {
+export default function ProductListPage() {
   const { loading, data, error, reload } = useAsync(getProductsWithRating, [])
   const [selectedCategory, setSelectedCategory] = useState('Semua')
   const [searchQuery, setSearchQuery] = useState('')
@@ -77,9 +77,6 @@ export default function ProductListPage({ userId, onCartUpdated }) {
               <ProductCard
                 key={product.id}
                 product={product}
-                summary={product.rating}
-                userId={userId}
-                onCartUpdated={onCartUpdated}
               />
             ))}
           </div>

@@ -1,23 +1,31 @@
 // src/components/ProductCard.jsx
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { addToCart } from '../api/cartApi'
+import { useAuth } from '../auth/AuthContext'
 import { formatRupiah } from '../utils/format'
 import { getProductMedia } from '../utils/productAssets'
 import StarRating from './StarRating'
 
-export default function ProductCard({ product, userId = 1, onCartUpdated }) {
+export default function ProductCard({ product, onCartUpdated }) {
   const { id, name, price, stock, rating } = product
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
   const media = getProductMedia(product)
   const [adding, setAdding] = useState(false)
   const [added, setAdded] = useState(false)
 
   async function handleQuickAdd(e) {
     e.preventDefault()
+    if (!user) {
+      navigate('/login', { state: { from: location.pathname } })
+      return
+    }
     if (adding || stock === 0) return
     setAdding(true)
     try {
-      await addToCart(userId, Number(id), 1)
+      await addToCart(user.id, Number(id), 1)
       setAdded(true)
       if (onCartUpdated) onCartUpdated()
       setTimeout(() => setAdded(false), 1800)
@@ -46,7 +54,7 @@ export default function ProductCard({ product, userId = 1, onCartUpdated }) {
             <Link to={`/products/${id}`}>{name}</Link>
           </h3>
           <span className="card-rating">
-            {rating === null ? (
+            {!rating ? (
               <span className="muted">—</span>
             ) : (
               <StarRating

@@ -1,52 +1,34 @@
 // src/App.jsx
-import { useCallback, useEffect, useState } from 'react'
+// Kerangka aplikasi: navigasi dan peta halaman (routes).
 import { Route, Routes } from 'react-router-dom'
-import { getCart } from './api/cartApi'
+import AuthProvider from './auth/AuthProvider'
 import Navbar from './components/Navbar'
+import RequireAuth from './components/RequireAuth'
 import CartPage from './pages/CartPage'
+import LoginPage from './pages/LoginPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import ProductListPage from './pages/ProductListPage'
 
 export default function App() {
-  const [userId, setUserId] = useState(() => Number(localStorage.getItem('userId')) || 1)
-  const [cartCount, setCartCount] = useState(0)
-
-  const refreshCartCount = useCallback(async () => {
-    try {
-      const cart = await getCart(userId)
-      const items = Array.isArray(cart) ? cart : cart?.items || []
-      const totalQty = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)
-      setCartCount(totalQty)
-    } catch {
-      setCartCount(0)
-    }
-  }, [userId])
-
-  useEffect(() => {
-    localStorage.setItem('userId', String(userId))
-    refreshCartCount()
-  }, [userId, refreshCartCount])
-
   return (
-    <>
-      <Navbar userId={userId} onUserChange={setUserId} cartCount={cartCount} />
+    <AuthProvider>
+      <Navbar />
       <main className="container">
         <Routes>
-          <Route
-            path="/"
-            element={<ProductListPage userId={userId} onCartUpdated={refreshCartCount} />}
-          />
-          <Route
-            path="/products/:id"
-            element={<ProductDetailPage userId={userId} onCartUpdated={refreshCartCount} />}
-          />
+          <Route path="/" element={<ProductListPage />} />
+          <Route path="/products/:id" element={<ProductDetailPage />} />
+          <Route path="/login" element={<LoginPage />} />
           <Route
             path="/cart"
-            element={<CartPage userId={userId} onCartUpdated={refreshCartCount} />}
+            element={
+              <RequireAuth>
+                <CartPage />
+              </RequireAuth>
+            }
           />
           <Route path="*" element={<p>Halaman tidak ditemukan.</p>} />
         </Routes>
       </main>
-    </>
+    </AuthProvider>
   )
 }
